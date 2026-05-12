@@ -11,10 +11,16 @@ bp = Blueprint("tasks", __name__, url_prefix="/tasks")
 def result(id: str) -> dict[str, object]:
     result = AsyncResult(id)
     ready = result.ready()
+    result_value = None
+    if ready:
+        if result.successful():
+            result_value = result.get()
+        else:
+            result_value = str(result.result) if isinstance(result.result, Exception) else result.result
     return {
         "ready": ready,
         "successful": result.successful() if ready else None,
-        "value": result.get() if ready else result.result,
+                "value": result_value,
     }
 
 
@@ -23,16 +29,34 @@ def add() -> dict[str, object]:
     a = request.form.get("a", type=int)
     b = request.form.get("b", type=int)
     result = tasks.add.delay(a, b)
+    result_value = None
+    if ready:
+        if result.successful():
+            result_value = result.get()
+        else:
+            result_value = str(result.result) if isinstance(result.result, Exception) else result.result
     return {"result_id": result.id}
 
 
 @bp.post("/block")
 def block() -> dict[str, object]:
     result = tasks.block.delay()
+    result_value = None
+    if ready:
+        if result.successful():
+            result_value = result.get()
+        else:
+            result_value = str(result.result) if isinstance(result.result, Exception) else result.result
     return {"result_id": result.id}
 
 
 @bp.post("/process")
 def process() -> dict[str, object]:
     result = tasks.process.delay(total=request.form.get("total", type=int))
+    result_value = None
+    if ready:
+        if result.successful():
+            result_value = result.get()
+        else:
+            result_value = str(result.result) if isinstance(result.result, Exception) else result.result
     return {"result_id": result.id}
