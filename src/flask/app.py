@@ -1012,7 +1012,8 @@ class Flask(App):
         **values: t.Any,
     ) -> str:
         """Generate a URL to the given endpoint with the given values.
-
+        .. warning::
+            When using , be cautious as it relies on  by default, which can be vulnerable to host header injection if  is not configured or headers are not sanitized. It is recommended to set  or use  to generate safe external URLs.
         This is called by :func:`flask.url_for`, and can be called
         directly as well.
 
