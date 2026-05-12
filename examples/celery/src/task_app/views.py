@@ -11,10 +11,16 @@ bp = Blueprint("tasks", __name__, url_prefix="/tasks")
 def result(id: str) -> dict[str, object]:
     result = AsyncResult(id)
     ready = result.ready()
+    if ready:
+        value = result.get(propagate=False)
+        if isinstance(value, Exception):
+            value = str(value)
+    else:
+        value = result.result
     return {
         "ready": ready,
         "successful": result.successful() if ready else None,
-        "value": result.get() if ready else result.result,
+        "value": value,
     }
 
 
