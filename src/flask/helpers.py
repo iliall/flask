@@ -212,6 +212,13 @@ def url_for(
         require it to be external (True). External URLs include the
         scheme and domain. When not in an active request, URLs are
         external by default.
+
+        .. warning::
+            When in an active request, generating external URLs uses
+            ``request.host``, which comes from the ``Host`` header.
+            This can be controlled by a client and may be vulnerable to
+            host header injection. Set :data:`SERVER_NAME` or
+            :data:`TRUSTED_HOSTS` to avoid this.
     :param values: Values to use for the variable parts of the URL rule.
         Unknown keys are appended as query string arguments, like
         ``?a=b&c=d``.

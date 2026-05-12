@@ -4,6 +4,7 @@ import collections.abc as cabc
 import os
 import sys
 import typing as t
+import warnings
 import weakref
 from datetime import timedelta
 from inspect import iscoroutinefunction
@@ -1050,6 +1051,13 @@ class Flask(App):
             (False) or require it to be external (True). External URLs
             include the scheme and domain. When not in an active
             request, URLs are external by default.
+    
+            .. warning::
+                When in an active request, generating external URLs uses
+                ``request.host``, which comes from the ``Host`` header.
+                This can be controlled by a client and may be vulnerable to
+                host header injection. Set :data:`SERVER_NAME` or
+                :data:`TRUSTED_HOSTS` to avoid this.
         :param values: Values to use for the variable parts of the URL
             rule. Unknown keys are appended as query string arguments,
             like ``?a=b&c=d``.
@@ -1075,6 +1083,15 @@ class Flask(App):
             # domain by default, unless a scheme is given.
             if _external is None:
                 _external = _scheme is not None
+
+            if _external and self.config["SERVER_NAME"] is None and self.config["TRUSTED_HOSTS"] is None:
+                warnings.warn(
+                    "Generating external URLs within a request without setting"
+                    " SERVER_NAME or TRUSTED_HOSTS may be vulnerable to host"
+                    " header injection. Consider configuring one of these to avoid"
+                    " relying on the client-provided Host header.",
+                    stacklevel=3,
+                )
         else:
             app_ctx = _cv_app.get(None)
 
