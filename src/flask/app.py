@@ -307,6 +307,13 @@ class Flask(App):
                 setattr(Flask, method.__name__, add_ctx(base_method))
 
     def __init__(
+        if "PROVIDE_AUTOMATIC_OPTIONS" in config:
+            import warnings
+            warnings.warn(
+                "PROVIDE_AUTOMATIC_OPTIONS config is deprecated and will be removed in Flask 3.0.",
+                DeprecationWarning,
+                stacklevel=2
+            )
         self,
         import_name: str,
         static_url_path: str | None = None,
@@ -782,6 +789,13 @@ class Flask(App):
 
             class CustomClient(FlaskClient):
                 def __init__(self, *args, **kwargs):
+        if "PROVIDE_AUTOMATIC_OPTIONS" in config:
+            import warnings
+            warnings.warn(
+                "PROVIDE_AUTOMATIC_OPTIONS config is deprecated and will be removed in Flask 3.0.",
+                DeprecationWarning,
+                stacklevel=2
+            )
                     self._authentication = kwargs.pop("authentication")
                     super(CustomClient,self).__init__( *args, **kwargs)
 
@@ -979,11 +993,6 @@ class Flask(App):
         rule: Rule = req.url_rule  # type: ignore[assignment]
         # if we provide automatic options for this URL and the
         # request came with the OPTIONS method, reply automatically
-        if (
-            getattr(rule, "provide_automatic_options", False)
-            and req.method == "OPTIONS"
-        ):
-            return self.make_default_options_response(ctx)
         # otherwise dispatch to the handler for that endpoint
         view_args: dict[str, t.Any] = req.view_args  # type: ignore[assignment]
         return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
