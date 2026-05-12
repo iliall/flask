@@ -1335,10 +1335,15 @@ def test_url_generation(app, req_ctx):
         pass
 
     assert flask.url_for("hello", name="test x") == "/hello/test%20x"
-    assert (
-        flask.url_for("hello", name="test x", _external=True)
-        == "http://localhost/hello/test%20x"
-    )
+
+    with pytest.warns(
+        UserWarning,
+        match="Generating external URLs within a request without setting",
+    ):
+        assert (
+            flask.url_for("hello", name="test x", _external=True)
+            == "http://localhost/hello/test%20x"
+        )
 
 
 def test_build_error_handler(app):
@@ -1465,7 +1470,11 @@ def test_static_route_with_host_matching():
     assert rv.status_code == 200
     rv.close()
     with app.test_request_context():
-        rv = flask.url_for("static", filename="index.html", _external=True)
+        with pytest.warns(
+            UserWarning,
+            match="Generating external URLs within a request without setting",
+        ):
+            rv = flask.url_for("static", filename="index.html", _external=True)
         assert rv == "http://example.com/static/index.html"
     # Providing static_host without host_matching=True should error.
     with pytest.raises(AssertionError):

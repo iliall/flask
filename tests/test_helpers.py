@@ -112,16 +112,24 @@ class TestUrlFor:
         def index():
             return "42"
 
-        assert (
-            flask.url_for("index", _external=True, _scheme="https")
-            == "https://localhost/"
-        )
+        with pytest.warns(
+            UserWarning,
+            match="Generating external URLs within a request without setting",
+        ):
+            assert (
+                flask.url_for("index", _external=True, _scheme="https")
+                == "https://localhost/"
+            )
 
     def test_url_for_with_scheme_not_external(self, app, req_ctx):
         app.add_url_rule("/", endpoint="index")
 
         # Implicit external with scheme.
-        url = flask.url_for("index", _scheme="https")
+        with pytest.warns(
+            UserWarning,
+            match="Generating external URLs within a request without setting",
+        ):
+            url = flask.url_for("index", _scheme="https")
         assert url == "https://localhost/"
 
         # Error when external=False with scheme
@@ -133,12 +141,15 @@ class TestUrlFor:
         def index():
             return "42"
 
-        assert flask.url_for("index", _external=True) == "http://localhost/"
-        assert (
-            flask.url_for("index", _external=True, _scheme="https")
-            == "https://localhost/"
-        )
-        assert flask.url_for("index", _external=True) == "http://localhost/"
+        with pytest.warns(
+            UserWarning,
+            match="Generating external URLs within a request without setting",
+        ):
+            assert flask.url_for("index", _external=True) == "http://localhost/"
+            assert (
+                flask.url_for("index", _external=True, _scheme="https")
+                == "https://localhost/"
+            )
 
     def test_url_with_method(self, app, req_ctx):
         from flask.views import MethodView
